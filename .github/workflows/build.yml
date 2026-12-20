@@ -25,7 +25,49 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Repo invariants that used to be prose in README.md. Runs before anything is
+  # built so drift blocks publishing instead of being discovered in review.
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Cross-file invariants
+        run: python3 tools/check_consistency.py
+
+      - name: The invariant checker still detects drift
+        run: python3 tools/check_checker.py
+
+      - name: Image tags are computed correctly
+        run: python3 tools/check_tags.py
+
+      - name: README carries no restated facts
+        run: python3 tools/check_readme.py
+
+  # PHP packages live in Alpine's community repo, which freezes one release
+  # after the branch is cut. Probing the live index is the only way to know the
+  # security floor is still reachable on the branch we pin.
+  alpine-floor:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Probe Alpine indexes against the security floor
+        run: python3 tools/check_alpine_php.py
+
   prepare:
+    needs: lint
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

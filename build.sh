@@ -21,6 +21,32 @@ APK_CACHE_BUST=${APK_CACHE_BUST:-0}
 PLATFORMS=${PLATFORMS:-linux/amd64}
 PUSH=${PUSH:-0}
 
+usage() {
+  cat <<EOF
+Usage: ./build.sh [--help]
+
+Builds the image, runs smoke-test.sh against it, and only then promotes tags.
+
+Environment (current values shown; unset ones fall back to these defaults):
+  IMAGE           ${IMAGE}
+  TAG             ${TAG:-<variant>-YYYYMMDD}
+  PHP_MAJOR       ${PHP_MAJOR}
+  ALPINE_VERSION  ${ALPINE_VERSION}
+  APK_MIRROR      ${APK_MIRROR}
+  ICU_DATA        ${ICU_DATA}
+  APK_CACHE_BUST  ${APK_CACHE_BUST}
+  PLATFORMS       ${PLATFORMS}
+  PUSH            ${PUSH}
+
+Rejected values abort before any build starts.
+EOF
+}
+
+if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
+  usage
+  exit 0
+fi
+
 case "${PHP_MAJOR}" in
   83|84|85) ;;
   *) echo "PHP_MAJOR 仅支持 83/84/85，收到: ${PHP_MAJOR}" >&2; exit 1 ;;

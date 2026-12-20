@@ -60,7 +60,7 @@ docker run --rm --platform "${platform}" \
             fwrite(STDERR, "Missing extension: $extension\n"); exit(1);
         }
     }
-    if (ini_get("expose_php") || ini_get("display_errors") ||
+    if (ini_get("expose_php") || ini_get("display_errors") || !ini_get("log_errors") ||
         !ini_get("session.cookie_httponly") || !ini_get("opcache.enable")) {
         fwrite(STDERR, "Unexpected PHP configuration\n"); exit(1);
     }
@@ -108,7 +108,8 @@ CADDY
 cat > "${workdir}/public/index.php" <<'PHP'
 <?php
 if (!extension_loaded('Zend OPcache') || !ini_get('opcache.enable') ||
-    ini_get('expose_php') || ini_get('display_errors') || !ini_get('session.cookie_httponly')) {
+    ini_get('expose_php') || ini_get('display_errors') || !ini_get('log_errors') ||
+    !ini_get('session.cookie_httponly')) {
     http_response_code(503);
     exit('invalid FPM configuration');
 }
@@ -135,8 +136,9 @@ stderr_logfile=/dev/stderr
 stderr_logfile_maxbytes=0
 SUPERVISOR
 
-container=$(docker create --platform "${platform}" --init "${image}")
-docker cp "${workdir}/Caddyfile" "${container}:/run/caddy/Caddyfile"
+container=$(docker create --platform "${platform}" --init \
+  -v "${workdir}/Caddyfile:/run/caddy/Caddyfile:ro" \
+  "${image}")
 docker cp "${workdir}/public" "${container}:/www/public"
 docker cp "${workdir}/worker.php" "${container}:/www/worker.php"
 docker cp "${workdir}/supervisord.conf" "${container}:/run/supervisor/supervisord.conf"
