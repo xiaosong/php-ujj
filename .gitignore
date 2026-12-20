@@ -14,3 +14,4 @@ docker-compose.yml
 !.env.example
 !.env.*.example
 /php.ini
+__pycache__/
