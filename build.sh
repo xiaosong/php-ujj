@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 本地构建 + 版本断言 + 冒烟测试
 #
-#   ./build.sh                      # PHP 8.4 / alpine 3.24 / linux/amd64 / 完整 ICU
+#   ./build.sh                      # PHP 8.4 / alpine 3.25 / linux/amd64 / 完整 ICU
 #   PHP_MAJOR=83 ./build.sh         # PHP 8.3
 #   ICU_DATA=en ./build.sh          # 瘦身：仅 en_US/GB 的 ICU 数据（省约 28.7MiB）
 #   APK_CACHE_BUST=$(date +%s) ./build.sh         # 强制 apk 层重建，拉最新安全更新
@@ -14,7 +14,7 @@ set -euo pipefail
 
 IMAGE=${IMAGE:-lcrp8}
 PHP_MAJOR=${PHP_MAJOR:-84}
-ALPINE_VERSION=${ALPINE_VERSION:-3.24}
+ALPINE_VERSION=${ALPINE_VERSION:-3.25}
 APK_MIRROR=${APK_MIRROR:-https://dl-cdn.alpinelinux.org/alpine}
 ICU_DATA=${ICU_DATA:-full}
 APK_CACHE_BUST=${APK_CACHE_BUST:-0}

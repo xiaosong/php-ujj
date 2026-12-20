@@ -7,7 +7,7 @@
 #   还原方式 : OCI provenance attestation + 镜像层解包
 #
 # 与原始镜像的差别只有三处：
-#   1. 基础镜像 alpine 3.15 → 3.24（3.15 已 EOL），PHP 8.0 → 8.4（8.0 已 EOL 且无补丁）
+#   1. 基础镜像 alpine 3.15 → 3.25（3.15 已 EOL），PHP 8.0 → 8.4（8.0 已 EOL 且无补丁）
 #   2. Caddy 从官方镜像取二进制，不再把 38MB 的 2023 年版二进制塞进仓库
 #   3. 加了 /etc/php8、php8、php-fpm8 兼容软链 —— 原有 Caddyfile / supervisord.conf /
 #      crontab / 启动脚本里的路径不用改
@@ -21,7 +21,7 @@
 # 目录布局与原始镜像保持一致：/www（代码）、/wwwlogs（日志）、/run/caddy/Caddyfile（外挂）、
 # /run/supervisor/supervisord.conf（外挂附加配置）、php-fpm 监听 /tmp/php-cgi.sock
 
-ARG ALPINE_VERSION=3.24
+ARG ALPINE_VERSION=3.25
 ARG PHP_MAJOR=84
 
 # ---------------------------------------------------------------------------
